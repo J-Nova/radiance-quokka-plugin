@@ -1,0 +1,23 @@
+# quokka-40b-iq8r-rtn.recipe -- rule-identical alias of quokka-40b-iq8r.recipe.
+# Plain IQ8R is the project path (rtn everywhere, no GPTQ, no calib). Kept so
+# existing commands/scripts referencing the -rtn name keep working.
+#
+#   rad-convert <Quokka-40B bf16 checkpoint> \
+#       --recipe data/recipes/quokka-40b-iq8r-rtn.recipe \
+#       --set quantization_config.quant_method=w8a8 --set quantization_config.fmt=fwht128 \
+#       -o quokka-40b-iq8r-rtn.rad
+#
+# Norms/embed/relay and the GDN smalls stay unmatched and keep their
+# checkpoint encoding. No dflash.* / mtp.* / vision lines: Quokka-40B ships
+# none of those blocks.
+
+blk.*.attn_qg.weight     rtn  codes=i8 group=256 scale=u8 scale2=bf16 block2=1x* transform=fwht128 clamp=sym rule=search
+blk.*.attn_k.weight      rtn  codes=i8 group=256 scale=u8 scale2=bf16 block2=1x* transform=fwht128 clamp=sym rule=search
+blk.*.attn_v.weight      rtn  codes=i8 group=256 scale=u8 scale2=bf16 block2=1x* transform=fwht128 clamp=sym rule=search
+blk.*.attn_output.weight rtn  codes=i8 group=256 scale=u8 scale2=bf16 block2=1x* transform=fwht128 clamp=sym rule=search
+blk.*.ssm_inz.weight     rtn  codes=i8 group=256 scale=u8 scale2=bf16 block2=1x* transform=fwht128 clamp=sym rule=search
+blk.*.ssm_out.weight     rtn  codes=i8 group=256 scale=u8 scale2=bf16 block2=1x* transform=fwht128 clamp=sym rule=search
+blk.*.ffn_gate_up.weight rtn  codes=i8 group=256 scale=u8 scale2=bf16 block2=1x* transform=fwht128 clamp=sym rule=search
+blk.*.ffn_down.weight    rtn  codes=i8 group=256 scale=u8 scale2=bf16 block2=1x* transform=fwht128 clamp=sym rule=search
+
+output.weight            rtn  codes=i8 group=128 scale=bf16 clamp=sym rule=search
